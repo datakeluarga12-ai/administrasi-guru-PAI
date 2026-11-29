@@ -1,0 +1,213 @@
+/**
+ * Security Rules Specification Tests ("Dirty Dozen" & Positive Paths)
+ * Aligned with firebase-blueprint.json & firestore.rules.
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  collection: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  expected: 'PERMISSION_DENIED' | 'ALLOW';
+  description: string;
+  payload?: Record<string, unknown>;
+}
+
+export const SECURITY_TEST_CASES: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Privilege Escalation on User Create',
+    collection: 'users',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Standard teacher cannot create own profile with role="admin".',
+    payload: {
+      uid: 'guru_123',
+      email: 'guru@smknkarangpucung.sch.id',
+      nama_lengkap: 'Guru PAI',
+      nip: '19900101',
+      role: 'admin',
+      aktif: true,
+      seeded: false,
+    },
+  },
+  {
+    id: 2,
+    name: 'Privilege Escalation on User Update',
+    collection: 'users',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Standard teacher cannot mutate role or aktif fields on own user document.',
+    payload: { role: 'admin' },
+  },
+  {
+    id: 3,
+    name: 'Unauthorized Admin Registry Write',
+    collection: 'admins',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Non-admin cannot write into /admins/{uid}.',
+    payload: { uid: 'guru_123', email: 'guru@smknkarangpucung.sch.id', nama_lengkap: 'Intruder' },
+  },
+  {
+    id: 4,
+    name: 'PII Cross-User Read',
+    collection: 'users',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    description: 'Guru A cannot read Guru B profile containing email and NIP.',
+  },
+  {
+    id: 5,
+    name: 'Unverified Email Admin Spoof',
+    collection: 'settings',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Admin email claim with email_verified=false must be rejected.',
+  },
+  {
+    id: 6,
+    name: 'Identity Spoofing on Administrasi Create',
+    collection: 'administrasi_items',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Guru A cannot create a record claiming ownerId belongs to Guru B.',
+    payload: {
+      ownerId: 'guru_other',
+      ownerName: 'Guru Lain',
+      sheet: 'MODUL_AJAR',
+      sharedRead: false,
+      tahunPelajaran: '2026/2027',
+      semester: 'Ganjil',
+      kelas: 'X TKJ 1',
+      fields: { judul_modul: 'Etos Kerja' },
+    },
+  },
+  {
+    id: 7,
+    name: 'Shadow / Ghost Field Injection',
+    collection: 'administrasi_items',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Payload with extra undeclared field isApproved must fail keys().hasOnly().',
+    payload: {
+      ownerId: 'guru_123',
+      ownerName: 'Guru PAI',
+      sheet: 'PROTA',
+      sharedRead: false,
+      tahunPelajaran: '2026/2027',
+      semester: 'Ganjil',
+      kelas: 'X',
+      fields: { materi: 'Test' },
+      isApproved: true,
+    },
+  },
+  {
+    id: 8,
+    name: 'Cross-Teacher Record Update',
+    collection: 'administrasi_items',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Guru B cannot update or delete records owned by Guru A.',
+  },
+  {
+    id: 9,
+    name: 'Shared Read Forgery on Private Module',
+    collection: 'administrasi_items',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'sharedRead=true is strictly restricted to KALENDER and CP sheets.',
+    payload: {
+      ownerId: 'guru_123',
+      ownerName: 'Guru PAI',
+      sheet: 'BANK_SOAL',
+      sharedRead: true,
+      tahunPelajaran: '2026/2027',
+      semester: 'Ganjil',
+      kelas: 'X',
+      fields: { pertanyaan: 'Soal Rahasia' },
+    },
+  },
+  {
+    id: 10,
+    name: 'Client Timestamp Tampering',
+    collection: 'administrasi_items',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Client-supplied timestamp not equal to request.time must be rejected.',
+  },
+  {
+    id: 11,
+    name: 'Path Variable ID Poisoning',
+    collection: 'administrasi_items',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Document ID exceeding 128 chars or failing ^[a-zA-Z0-9_-]+$ must be rejected.',
+  },
+  {
+    id: 12,
+    name: 'Non-Admin School Settings Modification',
+    collection: 'settings',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Non-admin teacher cannot overwrite /settings/school.',
+    payload: { tahun_pelajaran_aktif: '2099/2100' },
+  },
+  {
+    id: 13,
+    name: 'Unauthenticated CBT Secret Read',
+    collection: 'cbt_exam_secrets',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    description: 'Students and unauthorized teachers cannot read plaintext tokens or answer keys in /cbt_exam_secrets.',
+  },
+  {
+    id: 14,
+    name: 'CBT Attempt Forged Token Bypass',
+    collection: 'cbt_attempts',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Attempt creation fails when token_hash mismatches the active exam token_hash.',
+  },
+  {
+    id: 15,
+    name: 'CBT Terminal Attempt Score Tampering',
+    collection: 'cbt_attempts',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Students cannot mutate attempts once status is selesai or terkunci, nor reduce pelanggaran_count.',
+  },
+  {
+    id: 16,
+    name: 'Unauthenticated CBT Attempt Roster Scrape',
+    collection: 'cbt_attempts',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    description: 'Unauthenticated clients cannot list /cbt_attempts or /cbt_exams.',
+  },
+  {
+    id: 17,
+    name: 'Unauthorized User Invite Write or Roster Scrape',
+    collection: 'user_invites',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Non-admin cannot create pre-registered user invites or list invites belonging to other emails.',
+  },
+  {
+    id: 18,
+    name: 'Unauthenticated Student Lookup List Scrape',
+    collection: 'cbt_student_lookup',
+    operation: 'list',
+    expected: 'PERMISSION_DENIED',
+    description: 'Unauthenticated clients cannot list /cbt_student_lookup; only exact-NIS single-doc get is permitted.',
+  },
+  {
+    id: 19,
+    name: 'CBT Attempt Creation When Token Menu Hidden',
+    collection: 'cbt_attempts',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Attempt creation fails when the referenced exam has tampilkan_token == false.',
+  },
+];
+

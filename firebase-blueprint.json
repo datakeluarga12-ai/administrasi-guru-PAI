@@ -1,0 +1,708 @@
+{
+  "entities": {
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Trusted administrator registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified administrator Google email address."
+        },
+        "nama_lengkap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Full display name of administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": ["uid", "email", "nama_lengkap", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Teacher or Administrator profile stored per Firebase Auth UID with isolated PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Google account email address."
+        },
+        "nama_lengkap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Teacher or admin full name with academic titles."
+        },
+        "nip": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "NIP or NUPTK identifier."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "guru"],
+          "maxLength": 16,
+          "description": "Authorization role."
+        },
+        "aktif": {
+          "type": "boolean",
+          "description": "Whether account access is active."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether starter Kurikulum Merdeka PAI records were seeded."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": ["uid", "email", "nama_lengkap", "nip", "role", "aktif", "seeded", "createdAt", "updatedAt"]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Shared SMK Negeri Karangpucung settings, active academic year/semester, signatories, schedule, and agenda.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created/manages settings."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display name of admin."
+        },
+        "nama_sekolah": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Official school name."
+        },
+        "npsn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "National School Identification Number."
+        },
+        "alamat_sekolah": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "School street address."
+        },
+        "kabupaten": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Regency name."
+        },
+        "provinsi": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Province name."
+        },
+        "kepala_sekolah": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Principal full name and degrees."
+        },
+        "nip_kepala_sekolah": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Principal NIP."
+        },
+        "tahun_pelajaran_aktif": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Active academic year, e.g., 2026/2027."
+        },
+        "semester_aktif": {
+          "type": "string",
+          "enum": ["Ganjil", "Genap"],
+          "maxLength": 16,
+          "description": "Active semester."
+        },
+        "kkm_default": {
+          "type": "number",
+          "description": "Default mastery threshold."
+        },
+        "jadwal_mengajar": {
+          "type": "array",
+          "description": "Weekly PAI teaching schedule list of maps (max 30 items)."
+        },
+        "agenda": {
+          "type": "array",
+          "description": "Upcoming academic and Islamic program agenda list of maps (max 50 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "nama_sekolah",
+        "npsn",
+        "alamat_sekolah",
+        "kabupaten",
+        "provinsi",
+        "kepala_sekolah",
+        "nip_kepala_sekolah",
+        "tahun_pelajaran_aktif",
+        "semester_aktif",
+        "kkm_default",
+        "jadwal_mengajar",
+        "agenda",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdministrasiItem": {
+      "title": "AdministrasiItem",
+      "description": "PAI instructional administration record across 22 curriculum, student, assessment, religious program, and supervision modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of record owner."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display name of record owner."
+        },
+        "sheet": {
+          "type": "string",
+          "enum": [
+            "IDENTITAS_GURU",
+            "KALENDER",
+            "JADWAL_PIKET",
+            "PROTA",
+            "PROMES",
+            "CP",
+            "TP_ATP",
+            "KKTP",
+            "MODUL_AJAR",
+            "JURNAL",
+            "DATA_SISWA",
+            "PRESENSI",
+            "KISI_KISI",
+            "KARTU_SOAL",
+            "BANK_SOAL",
+            "NILAI",
+            "PENILAIAN_SIKAP",
+            "ANALISIS",
+            "REMEDIAL",
+            "PENGAYAAN",
+            "PROGRAM_KEAGAMAAN",
+            "PENGEMBANGAN_PROFESI",
+            "SUPERVISI",
+            "DOKUMENTASI"
+          ],
+          "maxLength": 40,
+          "description": "Module sheet identifier."
+        },
+        "sharedRead": {
+          "type": "boolean",
+          "description": "True only for KALENDER, CP, and JADWAL_PIKET reference entries readable by all verified teachers."
+        },
+        "tahunPelajaran": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Academic year filter key."
+        },
+        "semester": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Semester filter key."
+        },
+        "kelas": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Class filter key."
+        },
+        "fields": {
+          "type": "object",
+          "description": "Structured module fields map matching moduleSchemas.ts (max 36 keys)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "sheet",
+        "sharedRead",
+        "tahunPelajaran",
+        "semester",
+        "kelas",
+        "fields",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectionTest": {
+      "title": "ConnectionTest",
+      "description": "Read-only startup connection probe document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": ["ok"]
+    },
+    "CbtExam": {
+      "title": "CbtExam",
+      "description": "CBT Exam configuration with hashed token and answer digests (no plaintext token or answer keys exposed).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "nama_ujian": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "jam_mulai": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "jam_tutup": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "soal_acak": { "type": "boolean" },
+        "opsi_acak": { "type": "boolean" },
+        "anti_curang": { "type": "boolean" },
+        "max_pelanggaran": { "type": "number" },
+        "aktif": { "type": "boolean" },
+        "tampilkan_token": { "type": "boolean" },
+        "jenis_cbt": { "type": "string", "enum": ["biasa", "quisis"], "description": "CBT mode: standard exam (biasa) or Quizizz-style race (quisis)." },
+        "quisis_waktu_per_soal": { "type": "number", "description": "Time limit per question in seconds for Quisis race mode (5-300)." },
+        "quisis_bonus_kecepatan": { "type": "boolean", "description": "Whether faster correct answers award speed bonus points in Quisis mode." },
+        "quisis_tampilkan_klasemen": { "type": "boolean", "description": "Whether live race leaderboard is shown in monitoring for Quisis mode." },
+        "token_hash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "bank_soal_ids": { "type": "array" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ownerName",
+        "nama_ujian",
+        "jam_mulai",
+        "jam_tutup",
+        "soal_acak",
+        "opsi_acak",
+        "anti_curang",
+        "max_pelanggaran",
+        "aktif",
+        "token_hash",
+        "bank_soal_ids",
+        "questions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CbtExamSecret": {
+      "title": "CbtExamSecret",
+      "description": "Teacher-only CBT secrets storing plaintext exam token and answer keys.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "token": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "answerKeys": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "ownerId", "token", "answerKeys", "createdAt", "updatedAt"]
+    },
+    "CbtAttempt": {
+      "title": "CbtAttempt",
+      "description": "Student CBT exam session attempt, live answers, anti-cheat logs, and final score.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "token_hash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "session_hash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "nis": { "type": "string", "maxLength": 64 },
+        "nama_siswa": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "judul_ujian": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["sedang_mengerjakan", "selesai", "terkunci"] },
+        "answers": { "type": "object" },
+        "question_order": { "type": "array" },
+        "option_orders": { "type": "object" },
+        "answered_count": { "type": "number" },
+        "total_questions": { "type": "number" },
+        "total_pg": { "type": "number" },
+        "benar_count": { "type": "number" },
+        "nilai_skor": { "type": "number" },
+        "pelanggaran_count": { "type": "number" },
+        "pelanggaran_logs": { "type": "array" },
+        "poin_balapan": { "type": "number", "description": "Total Quizizz-style race points earned from accuracy, speed, and streaks." },
+        "durasi_detik": { "type": "number", "description": "Total active duration in seconds spent completing the exam." },
+        "streak_terbaik": { "type": "number", "description": "Best consecutive correct answer streak achieved during Quisis mode." },
+        "mulai_at": { "type": "string", "maxLength": 40 },
+        "selesai_at": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId",
+        "teacherId",
+        "token_hash",
+        "session_hash",
+        "nama_siswa",
+        "kelas",
+        "judul_ujian",
+        "status",
+        "answers",
+        "question_order",
+        "option_orders",
+        "answered_count",
+        "total_questions",
+        "total_pg",
+        "benar_count",
+        "nilai_skor",
+        "pelanggaran_count",
+        "pelanggaran_logs",
+        "mulai_at",
+        "selesai_at",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Pre-registered login invitation created by an administrator for Google or Email users before first sign-in.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "emailLower": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "nama_lengkap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "nip": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "role": {
+          "type": "string",
+          "enum": ["guru"],
+          "maxLength": 16
+        },
+        "aktif": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "email",
+        "emailLower",
+        "nama_lengkap",
+        "nip",
+        "role",
+        "aktif",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CbtStudentLookup": {
+      "title": "CbtStudentLookup",
+      "description": "Normalized NIS-indexed student profile card for exact-NIS single-document lookup on the CBT student login portal.",
+      "type": "object",
+      "properties": {
+        "nis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama_siswa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tahun_pelajaran": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nis", "nama_siswa", "kelas", "tahun_pelajaran", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CbtBroadcastChannel": {
+      "title": "CbtBroadcastChannel",
+      "description": "Teacher-owned broadcast channel storing up to 15 recent exam notices and school announcements pushed live to student CBT dashboards.",
+      "type": "object",
+      "properties": {
+        "teacherId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "messages": {
+          "type": "array",
+          "description": "Bounded list (max 15 items) of broadcast announcement maps."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "ownerName", "messages", "createdAt", "updatedAt"]
+    },
+    "PaiDiscussionPost": {
+      "title": "PaiDiscussionPost",
+      "description": "Real-time peer discussion thread shared among verified PAI teachers to exchange teaching materials, tips, and best practices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kategori": { "type": "string", "enum": ["Materi Ajar", "Tips Mengajar", "Praktik Baik", "Tanya Jawab"] },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "isi": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "tautan_materi": { "type": "string", "maxLength": 500 },
+        "shared": { "type": "boolean" },
+        "likes": { "type": "array" },
+        "replies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorName", "kategori", "judul", "isi", "tautan_materi", "shared", "likes", "replies", "createdAt", "updatedAt"]
+    },
+    "PresensiQrSession": {
+      "title": "PresensiQrSession",
+      "description": "Live QR attendance session generated by a PAI teacher for real-time mobile student check-in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tanggal": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "materi": { "type": "string", "maxLength": 300 },
+        "semester": { "type": "string", "maxLength": 32 },
+        "tahun_pelajaran": { "type": "string", "maxLength": 32 },
+        "aktif": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "ownerName", "kelas", "tanggal", "materi", "semester", "tahun_pelajaran", "aktif", "createdAt", "updatedAt"]
+    },
+    "PresensiQrCheckin": {
+      "title": "PresensiQrCheckin",
+      "description": "Idempotent mobile QR student attendance check-in tied to an active PresensiQrSession.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nis_nisn": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nama_siswa": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit"] },
+        "keterangan": { "type": "string", "maxLength": 300 },
+        "waktu_absen": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "teacherId", "nis_nisn", "nama_siswa", "kelas", "status", "keterangan", "waktu_absen", "createdAt", "updatedAt"]
+    },
+    "WaliKelasItem": {
+      "title": "WaliKelasItem",
+      "description": "Homeroom teacher (Wali Kelas) administration document covering class profile, master book, seating plan, organization chart, picket/lesson schedules, mutation, case log, development notes, report-card notes, achievements, and violations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tahunPelajaran": { "type": "string", "maxLength": 32 },
+        "semester": { "type": "string", "maxLength": 32 },
+        "modul": {
+          "type": "string",
+          "enum": [
+            "DATA_KELAS",
+            "BUKU_INDUK",
+            "DENAH_DUDUK",
+            "STRUKTUR_ORGANISASI",
+            "JADWAL_PIKET_KELAS",
+            "JADWAL_PELAJARAN",
+            "BUKU_MUTASI",
+            "BUKU_KASUS",
+            "CATATAN_PERKEMBANGAN",
+            "CATATAN_WALI_KELAS",
+            "DATA_PRESTASI",
+            "DATA_PELANGGARAN"
+          ]
+        },
+        "data": { "type": "object", "description": "Module-specific map of fields (max 35 keys)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "ownerName", "kelas", "tahunPelajaran", "semester", "modul", "data", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Registry of administrator UIDs used by Firestore security rules."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Isolated per-user profile documents containing role, activation state, and teacher PII."
+    },
+    "/user_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "Admin-managed pre-registration invitations matched by verified user email on first login."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "School settings document (canonical doc ID: school)."
+    },
+    "/administrasi_items/{itemId}": {
+      "schema": { "$ref": "#/entities/AdministrasiItem" },
+      "description": "All 23 PAI administrative document collections stored with strict owner isolation and shared reference support for KALENDER/CP/JADWAL_PIKET."
+    },
+    "/cbt_exams/{examId}": {
+      "schema": { "$ref": "#/entities/CbtExam" },
+      "description": "CBT exam configurations readable individually by shared link when active, listed/written only by owning teacher or admin."
+    },
+    "/cbt_exam_secrets/{examId}": {
+      "schema": { "$ref": "#/entities/CbtExamSecret" },
+      "description": "Teacher-only CBT tokens and answer keys."
+    },
+    "/cbt_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/CbtAttempt" },
+      "description": "Student CBT exam attempts validated against exam token_hash, token visibility, and teacher ownership."
+    },
+    "/cbt_student_lookup/{nisId}": {
+      "schema": { "$ref": "#/entities/CbtStudentLookup" },
+      "description": "Exact-NIS student lookup documents readable individually by NIS without list access."
+    },
+    "/cbt_broadcast_channels/{teacherId}": {
+      "schema": { "$ref": "#/entities/CbtBroadcastChannel" },
+      "description": "Teacher broadcast announcements readable individually by teacherId on the CBT student dashboard without list access."
+    },
+    "/pai_discussions/{postId}": {
+      "schema": { "$ref": "#/entities/PaiDiscussionPost" },
+      "description": "Real-time PAI teacher discussion posts readable/repliable by all verified teachers."
+    },
+    "/presensi_qr_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PresensiQrSession" },
+      "description": "Live QR attendance sessions readable individually when active for student QR check-in."
+    },
+    "/presensi_qr_checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/PresensiQrCheckin" },
+      "description": "Real-time student attendance check-ins linked to active QR sessions."
+    },
+    "/wali_kelas_items/{itemId}": {
+      "schema": { "$ref": "#/entities/WaliKelasItem" },
+      "description": "Homeroom teacher (Wali Kelas) records strictly isolated to owning teacher or administrator."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Startup Firestore server connectivity verification path (/test/connection)."
+    }
+  }
+}

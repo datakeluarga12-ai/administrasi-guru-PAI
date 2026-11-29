@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Administrasi Guru PAI SMK Negeri Karangpucung",
+  "description": "Aplikasi administrasi pembelajaran digital Kurikulum Merdeka untuk Guru Pendidikan Agama Islam dan Budi Pekerti SMK Negeri Karangpucung Tahun Pelajaran 2026/2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
